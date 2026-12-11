@@ -3,7 +3,13 @@
 NOSE-BOT: a 3D-printed robot head that finds the source of a smell, and a
 reinforcement-learning policy that steers it, trained in a MuJoCo simulation.
 
-![NOSE-BOT assembly](cad/assembly/NOSEBOT_Assembly_preview.png)
+| Trained policy in simulation | Printed-part CAD |
+|---|---|
+| ![Policy turning the head toward the odour source](media/policy_demo.gif) | ![NOSE-BOT assembly](cad/assembly/NOSEBOT_Assembly_preview.png) |
+
+*Left: one 16 s episode on the steady plume. The head starts 83 deg off the
+source (orange) and settles within a few degrees. The simulated head is a
+simplified stand-in for the CAD on the right.*
 
 ## Status
 
@@ -134,6 +140,7 @@ Result files in `results/`: `eval_calibrated` (step 3) and `eval_mem`,
 | `sim/view.py` | live viewer with the plume drawn |
 | `sim/runs/` | trained policies |
 | `sim/results/` | evaluation tables and plots |
+| `media/` | images for this README |
 | `cad/parts/` | the seven printed parts as STL |
 | `cad/assembly/` | the full assembly as STL, 3MF and GLB |
 
