@@ -1,0 +1,39 @@
+<mujoco model="nosebot_head">
+  <!-- NOSE-BOT pan head: one hinge (pan about +Z), two nostril sites.
+       Head frame: +X forward, +Y left. Units: m, kg, rad. -->
+  <compiler angle="radian"/>
+  <option timestep="0.005"/>
+  <visual>
+    <global offwidth="960" offheight="720"/>
+    <headlight ambient="0.5 0.5 0.5"/>
+  </visual>
+
+  <worldbody>
+    <light pos="0 0 2" dir="0 0 -1" castshadow="false"/>
+    <geom name="floor" type="plane" size="2 2 0.01" rgba="0.92 0.92 0.92 1"/>
+
+    <body name="base" pos="0 0 0.05">
+      <geom name="base" type="cylinder" size="0.04 0.05" rgba="0.3 0.3 0.3 1"/>
+      <body name="head" pos="0 0 0.09">
+        <joint name="pan" type="hinge" axis="0 0 1" range="-1.745 1.745"
+               damping="0.05" armature="0.002"/>
+        <geom name="skull" type="box" size="0.035 0.04 0.03" mass="0.12" rgba="0.2 0.5 0.8 1"/>
+        <geom name="septum" type="box" pos="0.05 0 0" size="0.018 0.002 0.02" mass="0.005"
+              rgba="0.15 0.15 0.15 1"/>
+        <site name="nostril_L" pos="0.055  0.030 0" size="0.007" rgba="0.9 0.1 0.1 1"/>
+        <site name="nostril_R" pos="0.055 -0.030 0" size="0.007" rgba="0.1 0.7 0.1 1"/>
+      </body>
+    </body>
+
+    <!-- odour source marker (moved by the environment, no physics) -->
+    <body name="source" mocap="true" pos="0.6 0 0.14">
+      <geom type="sphere" size="0.02" rgba="1 0.55 0 1" contype="0" conaffinity="0"/>
+    </body>
+  </worldbody>
+
+  <actuator>
+    <!-- hobby-servo stand-in: position control, torque limited -->
+    <position name="pan_servo" joint="pan" kp="2.0" kv="0.12"
+              ctrlrange="-1.745 1.745" forcerange="-0.3 0.3"/>
+  </actuator>
+</mujoco>

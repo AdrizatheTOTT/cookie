@@ -1,0 +1,4 @@
+mujoco
+gymnasium
+stable-baselines3
+matplotlib
