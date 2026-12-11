@@ -1,6 +1,6 @@
 """Train the tracking policy with PPO.
 
-    python train.py                     # 3 M steps, saves runs/policy.zip
+    python train.py --out runs/my_policy     # 3 M steps, saves runs/my_policy.zip
     python train.py --steps 500000      # quick check
 """
 import argparse

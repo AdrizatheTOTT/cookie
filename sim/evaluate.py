@@ -4,7 +4,7 @@ Protocol (same as the planned bench test): source at -60..+60 deg in 15 deg
 steps, N trials each, on three test plumes: puff (steady, easy), filament
 (thin, meandering, bursty) and gusty (stronger meander, long gaps).
 
-    python evaluate.py --policy runs/policy.zip --trials 10
+    python evaluate.py --policy runs/policy_mem.zip --trials 10
 Writes results/eval.csv and results/eval.png
 """
 import argparse
@@ -87,7 +87,7 @@ def plot(rows, path):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--policy", default="runs/policy.zip")
+    p.add_argument("--policy", default="runs/policy_mem.zip")
     p.add_argument("--trials", type=int, default=10)
     args = p.parse_args()
 

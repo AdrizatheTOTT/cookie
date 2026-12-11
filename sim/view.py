@@ -33,7 +33,7 @@ def draw_plume(scn, env, z=0.14, max_geoms=400):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--policy", default="runs/policy.zip")
+    p.add_argument("--policy", default="runs/policy_mem.zip")
     p.add_argument("--baseline", action="store_true")
     p.add_argument("--plume", default="puff", choices=["puff", "filament", "gusty", "train"])
     p.add_argument("--angle", type=float, default=None, help="fix the source angle [deg]")

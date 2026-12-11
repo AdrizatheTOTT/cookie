@@ -10,9 +10,10 @@ reinforcement-learning policy that steers it, trained in a MuJoCo simulation.
 - **CAD:** all seven printed parts are modelled (nTop). Files are in `cad/`.
 - **Simulation:** a PPO policy is trained and evaluated. Code is in `sim/`.
 - **Hardware:** not printed or assembled yet. Every result below is a simulation result.
-- **Known mismatch:** the simulation assumes two gas sensors, one per nostril. The
-  CAD in this repository has one sensor fed by both nostrils. The policy
-  therefore cannot run on the head as designed. See [Limitations](#limitations).
+- **Head redesign pending:** the simulation uses two gas sensors, one per nostril.
+  The CAD in this repository is the earlier single-sensor head, so the policy
+  cannot run on it as drawn. The head will be redesigned for two sensors.
+  See [Limitations](#limitations).
 
 ## Result
 
@@ -34,9 +35,9 @@ Learned policy: mean ± spread over three training seeds.
 threshold matches the largest wind offset in the simulation, which is roughly
 the accuracy floor for any controller.
 
-The trained policy files and per-run result files are not in the repository
-yet. The baseline column can be reproduced exactly with `evaluate.py`; the
-learned column needs a training run per seed and will vary slightly.
+The three trained policies are in `sim/runs/` and their result tables in
+`sim/results/`. Running `evaluate.py` on each policy reproduces these numbers
+exactly.
 
 ## The task
 
@@ -80,11 +81,11 @@ The code in `sim/` is the step 4 configuration.
 ## Limitations
 
 - **Simulation only.** Nothing has run on a real robot.
-- **Two sensors assumed, one in the design.** The policy finds direction by
-  comparing two sensors. The designed head has a single sensor in a chamber
-  fed by both nostrils, with a bellows that pumps air past it. Either the
-  simulation has to change (one sensor, direction found by sniffing while
-  scanning) or the head needs a second sensor. Not decided yet.
+- **The CAD does not match the simulation yet.** The policy finds direction by
+  comparing two sensors. The head in `cad/` has a single sensor in a chamber
+  fed by both nostrils. The decision is to redesign the head for two sensors:
+  separate sealed air paths, nostrils spaced wider and angled outward. That
+  redesign has not been done.
 - **The simulated head is a simplified stand-in,** not the geometry in `cad/`.
 - **Sensor numbers are placeholders** (response 2-10 s, recovery 10-60 s, noise, drift), randomised widely but not measured.
 - **Nostril directivity is assumed.** Each nostril is modelled as a directional inlet that picks up odour arriving from in front of it. All direction information comes from this assumption.
@@ -97,13 +98,27 @@ The code in `sim/` is the step 4 configuration.
     cd sim
     pip install -r requirements.txt
 
-    python train.py --seed 0 --out runs/policy     # about 25 minutes, 3 M steps
-    python evaluate.py --policy runs/policy.zip --trials 10
-    python view.py --policy runs/policy.zip --plume filament
+    python evaluate.py --policy runs/policy_mem.zip --trials 10
+    python view.py --policy runs/policy_mem.zip --plume filament
     python view.py --baseline --plume filament
+    python train.py --seed 3 --out runs/my_policy   # about 25 minutes, 3 M steps
 
 On macOS use `mjpython view.py`. Run all commands from the `sim` folder.
-`evaluate.py` scores the baseline alone if the policy file is missing.
+
+Trained policies:
+
+| File | Trained with |
+|---|---|
+| `runs/policy_mem.zip`, `policy_mem_s1.zip`, `policy_mem_s2.zip` | current settings (step 4), seeds 0, 1, 2 |
+| `runs/earlier/policy_cal.zip` | step 3: matched sensors, 6 s memory |
+| `runs/earlier/policy_v2.zip` | step 2 |
+| `runs/earlier/policy_v1.zip` | step 1 |
+
+The policies in `runs/earlier/` need `HIST_LEN, HIST_STRIDE = 12, 5` in
+`nosebot/env.py` to load. Steps 1 and 2 also used `gain=(0.8, 1.25)`.
+
+Result files in `results/`: `eval_calibrated` (step 3) and `eval_mem`,
+`eval_mem_s1`, `eval_mem_s2` (step 4, seeds 0, 1, 2), each as CSV and plot.
 
 ## Repository layout
 
@@ -117,6 +132,8 @@ On macOS use `mjpython view.py`. Run all commands from the `sim` folder.
 | `sim/train.py` | PPO training |
 | `sim/evaluate.py` | learned vs baseline on the three test plumes |
 | `sim/view.py` | live viewer with the plume drawn |
+| `sim/runs/` | trained policies |
+| `sim/results/` | evaluation tables and plots |
 | `cad/parts/` | the seven printed parts as STL |
 | `cad/assembly/` | the full assembly as STL, 3MF and GLB |
 
@@ -130,8 +147,8 @@ See [`cad/README.md`](cad/README.md) for the part list and dimensions.
 
 ## Next steps
 
-1. Resolve the one-sensor / two-sensor mismatch.
-2. Replace the stand-in head with the real CAD geometry and retrain.
+1. Redesign the head shell and sensor chamber for two sensors.
+2. Replace the stand-in head in the simulation with that geometry and retrain.
 3. Print and assemble the head; measure the sensor's step response.
 4. Run the policy on the ESP32 and compare real against simulated performance.
 5. Gusty plume: train with long odour gaps, or try a recurrent policy.
